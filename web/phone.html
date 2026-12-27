@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شو أطبخ — معاينة الهاتف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F1F5F9;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #1C1917;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .mode-toggle {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #1C1917;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: background-color 0.15s ease;
+    }
+    .mode-toggle:hover {
+      background: #FFF7ED;
+      border-color: #C2410C;
+      color: #9A3412;
+    }
+    .phone-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    .phone-bezel {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 48px;
+      background: linear-gradient(145deg, #292524 0%, #1C1917 100%);
+      box-shadow: 0 28px 65px rgba(15, 23, 42, 0.22), 0 0 0 2px #44403C;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+    .phone-top-bezel {
+      width: 100%;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .phone-earpiece {
+      width: 96px;
+      height: 20px;
+      border-radius: 999px;
+      background: #0C0A09;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 10px;
+    }
+    .phone-camera {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #292524;
+      border: 1px solid #44403C;
+    }
+    .phone-screen {
+      width: 390px;
+      height: 786px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #FAF7F2;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-screen iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .phone-bottom-bezel {
+      width: 100%;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .phone-home-bar {
+      width: 118px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    body.fullscreen .phone-bezel {
+      width: 100vw;
+      height: 100vh;
+      padding: 0;
+      border-radius: 0;
+      background: #FAF7F2;
+      box-shadow: none;
+      transform: none !important;
+    }
+    body.fullscreen .phone-top-bezel,
+    body.fullscreen .phone-bottom-bezel {
+      display: none;
+    }
+    body.fullscreen .phone-screen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+    }
+    body.fullscreen .mode-toggle {
+      opacity: 0.88;
+    }
+  </style>
+</head>
+<body>
+  <button id="toggleBtn" class="mode-toggle" type="button">ملء الشاشة</button>
+
+  <div class="phone-stage">
+    <div id="phoneBezel" class="phone-bezel">
+      <div class="phone-top-bezel">
+        <div class="phone-earpiece"><span class="phone-camera"></span></div>
+      </div>
+      <div class="phone-screen">
+        <iframe src="./index.html" title="شو أطبخ"></iframe>
+      </div>
+      <div class="phone-bottom-bezel">
+        <div class="phone-home-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var bezel = document.getElementById('phoneBezel');
+      var toggleBtn = document.getElementById('toggleBtn');
+      var isFullscreen = false;
+
+      function updateScale() {
+        if (isFullscreen) {
+          bezel.style.transform = 'none';
+          return;
+        }
+        var padW = 32;
+        var padH = 32;
+        var scaleX = (window.innerWidth - padW) / 414;
+        var scaleY = (window.innerHeight - padH) / 868;
+        var scale = Math.min(scaleX, scaleY, 1);
+        bezel.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        isFullscreen = !isFullscreen;
+        document.body.classList.toggle('fullscreen', isFullscreen);
+        toggleBtn.textContent = isFullscreen ? 'عرض الهاتف' : 'ملء الشاشة';
+        updateScale();
+      });
+
+      window.addEventListener('load', updateScale);
+      window.addEventListener('resize', updateScale);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

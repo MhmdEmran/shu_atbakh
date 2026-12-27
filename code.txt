@@ -1,0 +1,931 @@
+﻿// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+/// Warm culinary light theme and color tokens for Shu Atbakh.
+class AppTheme {
+  AppTheme._();
+
+  // Brand & surface palette
+  static const Color background = Color(0xFFFAF7F2);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFEAE3D9);
+  static const Color primary = Color(0xFFC2410C);
+  static const Color primaryDark = Color(0xFF9A3412);
+  static const Color primarySoft = Color(0xFFFFEDD5);
+
+  // Semantic status colors
+  static const Color availableGreen = Color(0xFF15803D);
+  static const Color availableBg = Color(0xFFDCFCE7);
+  static const Color missingAmber = Color(0xFFB45309);
+  static const Color missingBg = Color(0xFFFEF3C7);
+
+  // Text hierarchy
+  static const Color textPrimary = Color(0xFF1C1917);
+  static const Color textSecondary = Color(0xFF57534E);
+  static const Color textMuted = Color(0xFF78716C);
+
+  static const String? fontFamily = null;
+  static const List<String> fontFallback = <String>[
+    'IBM Plex Sans Arabic',
+    'Segoe UI',
+    'Tahoma',
+    'Arial',
+    'sans-serif',
+  ];
+
+  static ThemeData get lightTheme {
+    final base = ThemeData.light(useMaterial3: true);
+    return base.copyWith(
+      scaffoldBackgroundColor: background,
+      colorScheme: const ColorScheme.light(
+        primary: primary,
+        onPrimary: Colors.white,
+        secondary: primaryDark,
+        onSecondary: Colors.white,
+        surface: surface,
+        onSurface: textPrimary,
+        outline: border,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: textPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: textPrimary,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: border),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: border,
+        thickness: 1,
+        space: 1,
+      ),
+  chipTheme: ChipThemeData(
+  backgroundColor: surface,
+  selectedColor: primary,
+  side: const BorderSide(color: border),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(24),
+  ),
+
+  padding: const EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 6,
+  ),
+
+  labelPadding: const EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 0,
+  ),
+
+  labelStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: fontFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: textPrimary,
+  ),
+
+  secondaryLabelStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: fontFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: Colors.white,
+  ),
+),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        hintStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
+          color: textMuted,
+          fontSize: 14,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: primary, width: 1.5),
+        ),
+      ),
+      textTheme: base.textTheme.apply(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
+        bodyColor: textPrimary,
+        displayColor: textPrimary,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: textPrimary,
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+}
+
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../data/models/kitchen_models.dart';
+import '../../routes/app_routes.dart';
+import '../../services/kitchen_state_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/recipe_card.dart';
+import '../../widgets/search_filter_pills.dart';
+import 'home_controller.dart';
+
+/// Main Recipes discovery tab with smart Arabic search, meal chips, and pantry-ranked sections.
+class HomeView extends GetView<HomeController> {
+  const HomeView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final kitchen = Get.find<KitchenStateService>();
+
+    return SafeArea(
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Text(
+                              'Ø´Ùˆ Ø£Ø·Ø¨Ø® Ø§Ù„ÙŠÙˆÙ…ØŸ',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            Obx(() {
+                              final count = kitchen.pantryIngredientIds.length;
+                              return Text(
+                                count == 0
+                                    ? 'Ø­Ø¯Ø¯ Ø£ØºØ±Ø§Ø¶ Ø«Ù„Ø§Ø¬ØªÙƒ Ù„Ù†Ø±ØªØ¨ Ù„Ùƒ Ø§Ù„Ø£Ù†Ø³Ø¨'
+                                    : 'Ù…Ø±ØªØ¨Ø© Ø­Ø³Ø¨ $count Ù…ÙƒÙˆÙ† Ù…ØªÙˆÙØ± ÙÙŠ Ù…Ø·Ø¨Ø®Ùƒ',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      FilledButton.icon(
+                        onPressed: controller.surpriseMe,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.primarySoft,
+                          foregroundColor: AppTheme.primaryDark,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                        label: const Text(
+                          'ÙØ§Ø¬Ø¦Ù†ÙŠ Ø¨Ø·Ø¨Ø®Ø©',
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Obx(() {
+                    final hasText = controller.searchQuery.value.isNotEmpty;
+                    return TextField(
+                      controller: controller.searchTextController,
+                      onChanged: controller.updateSearch,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Ø§Ø¨Ø­Ø« Ø¹Ù† Ø·Ø¨Ø®Ø© Ø£Ùˆ Ù…ÙƒÙˆÙ† (Ù…Ø«Ù„: Ø¯Ø¬Ø§Ø¬ Ùˆ Ø¨Ø·Ø§Ø·Ø§ Ù„ÙŠØ³ ÙƒØ±ÙŠÙ…Ø©)',
+                        prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.textMuted),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (hasText)
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                onPressed: controller.clearSearch,
+                              ),
+                            IconButton(
+                              tooltip: 'Ø£Ù…Ø«Ù„Ø© Ø§Ù„Ø¨Ø­Ø«',
+                              icon: const Icon(
+                                Icons.help_outline_rounded,
+                                size: 20,
+                                color: AppTheme.primary,
+                              ),
+                              onPressed: () => _showSearchHintSheet(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  Obx(() => SearchFilterPills(pills: controller.parsedQuery.displayTokens)),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 52,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: HomeMealFilter.values.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, index) {
+                        final filter = HomeMealFilter.values[index];
+                        return Obx(() {
+                          final selected = controller.selectedFilter.value == filter;
+                          return ChoiceChip(
+                            label: Text(filter.labelAr),
+                            selected: selected,
+                            showCheckmark: false,
+                            selectedColor: AppTheme.primary,
+                            labelStyle: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: selected ? Colors.white : AppTheme.textPrimary,
+                            ),
+                            side: BorderSide(
+                              color: selected ? AppTheme.primary : AppTheme.border,
+                            ),
+                            onSelected: (_) => controller.selectFilter(filter),
+                          );
+                        });
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Pantry prompt banner when fridge is empty
+          SliverToBoxAdapter(
+            child: Obx(() {
+              if (kitchen.pantryIngredientIds.isNotEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Container(
+                margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTheme.primarySoft.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(Icons.kitchen_outlined, color: AppTheme.primaryDark),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Ø§Ø®ØªØ± Ø§Ù„Ù…ÙƒÙˆÙ†Ø§Øª Ø§Ù„Ù…ÙˆØ¬ÙˆØ¯Ø© ÙÙŠ Ø«Ù„Ø§Ø¬ØªÙƒ Ø§Ù„Ø¢Ù† Ù„Ù†Ø¹Ø±Ø¶ Ù„Ùƒ Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„Ø¬Ø§Ù‡Ø²Ø© ÙÙˆØ±Ø§Ù‹.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: controller.openPantryTab,
+                      child: const Text(
+                        'Ø§ÙØªØ­ Ù…Ø·Ø¨Ø®ÙŠ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primaryDark,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+
+          // Ranked sections
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final matches = controller.rankedMatches;
+              final hasPantry = kitchen.pantryIngredientIds.isNotEmpty;
+
+              if (matches.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Icon(
+                        Icons.search_off_rounded,
+                        size: 48,
+                        color: AppTheme.textMuted,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Ù„Ù… Ù†Ø¹Ø«Ø± Ø¹Ù„Ù‰ ÙˆØµÙØ§Øª ØªØ·Ø§Ø¨Ù‚ Ø¨Ø­Ø«Ùƒ',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Ø¬Ø±Ù‘Ø¨ Ø¥Ø²Ø§Ù„Ø© Ø¨Ø¹Ø¶ Ø§Ù„ÙƒÙ„Ù…Ø§Øª Ø£Ùˆ ØªØºÙŠÙŠØ± Ø§Ù„ØªØµÙ†ÙŠÙ',
+                        style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: () {
+                          controller.clearSearch();
+                          controller.selectFilter(HomeMealFilter.all);
+                        },
+                        child: const Text('Ø¹Ø±Ø¶ ÙƒÙ„ Ø§Ù„ÙˆØµÙØ§Øª'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              final readyNow = hasPantry
+                  ? matches.where((m) => m.isReadyNow).toList()
+                  : <RecipeMatch>[];
+              final almostReady = hasPantry
+                  ? matches.where((m) => m.isAlmostReady).toList()
+                  : <RecipeMatch>[];
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (readyNow.isNotEmpty) ...<Widget>[
+                    _SectionHeader(
+                      title: 'Ø¬Ø§Ù‡Ø²Ø© Ø§Ù„Ø¢Ù† Ù¡Ù Ù Ùª',
+                      count: readyNow.length,
+                      accentColor: AppTheme.availableGreen,
+                    ),
+                    _HorizontalRecipeStrip(
+                      matches: readyNow,
+                      kitchen: kitchen,
+                    ),
+                  ],
+                  if (almostReady.isNotEmpty) ...<Widget>[
+                    _SectionHeader(
+                      title: 'ÙŠÙ†Ù‚ØµÙ‡Ø§ Ù…ÙƒÙˆÙ† ÙˆØ§Ø­Ø¯ Ø£Ùˆ Ø§Ø«Ù†ÙŠÙ†',
+                      count: almostReady.length,
+                      accentColor: AppTheme.missingAmber,
+                    ),
+                    _HorizontalRecipeStrip(
+                      matches: almostReady,
+                      kitchen: kitchen,
+                    ),
+                  ],
+                  _SectionHeader(
+                    title: 'ÙƒÙ„ Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„Ù…Ø±ØªØ¨Ø© Ù„Ùƒ',
+                    count: matches.length,
+                    accentColor: AppTheme.primary,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    child: LayoutBuilder(
+                      builder: (_, constraints) {
+                        final isWide = constraints.maxWidth > 500;
+                        if (!isWide) {
+                          return Column(
+                            children: matches.map((m) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Obx(
+                                  () => RecipeCard(
+                                    match: m,
+                                    isFavorite: kitchen.isFavorite(m.recipe.id),
+                                    onTap: () => Get.toNamed(
+                                      AppRoutes.recipeDetail,
+                                      arguments: m.recipe.id,
+                                    ),
+                                    onToggleFavorite: () =>
+                                        kitchen.toggleFavorite(m.recipe.id),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        }
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: matches.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            mainAxisExtent: 238,
+                          ),
+                          itemBuilder: (_, index) {
+                            final m = matches[index];
+                            return Obx(
+                              () => RecipeCard(
+                                match: m,
+                                isFavorite: kitchen.isFavorite(m.recipe.id),
+                                onTap: () => Get.toNamed(
+                                  AppRoutes.recipeDetail,
+                                  arguments: m.recipe.id,
+                                ),
+                                onToggleFavorite: () =>
+                                    kitchen.toggleFavorite(m.recipe.id),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSearchHintSheet(BuildContext context) {
+    const examples = <String>[
+      'Ø¯Ø¬Ø§Ø¬ Ùˆ Ø¨Ø·Ø§Ø·Ø§',
+      'ÙØ·ÙˆØ± Ù„ÙŠØ³ Ø¨Ø§Ø°Ù†Ø¬Ø§Ù†',
+      'Ø¹Ø¯Ø³ Ø£Ùˆ ÙØ§ØµÙˆÙ„ÙŠØ§',
+      'Ø¨Ù†Ø¯ÙˆØ±#',
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.border,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Ø£Ù…Ø«Ù„Ø© Ø¨Ø­Ø« Ø°ÙƒÙŠØ©',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Ø§Ø¶ØºØ· Ø¹Ù„Ù‰ Ø£ÙŠ Ù…Ø«Ø§Ù„ Ù„ØªØ¬Ø±Ø¨ØªÙ‡ ÙÙˆØ±Ø§Ù‹:',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: examples.map((example) {
+                    return ActionChip(
+                      avatar: const Icon(
+                        Icons.search_rounded,
+                        size: 16,
+                        color: AppTheme.primaryDark,
+                      ),
+                      label: Text(
+                        example,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primaryDark,
+                        ),
+                      ),
+                      backgroundColor: AppTheme.primarySoft,
+                      side: BorderSide(
+                        color: AppTheme.primary.withValues(alpha: 0.25),
+                      ),
+                      onPressed: () {
+                        controller.searchTextController.text = example;
+                        controller.updateSearch(example);
+                        Navigator.of(ctx).pop();
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.count,
+    required this.accentColor,
+  });
+
+  final String title;
+  final int count;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      child: Row(
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: accentColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HorizontalRecipeStrip extends StatelessWidget {
+  const _HorizontalRecipeStrip({
+    required this.matches,
+    required this.kitchen,
+  });
+
+  final List<RecipeMatch> matches;
+  final KitchenStateService kitchen;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 214,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: matches.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, index) {
+          final m = matches[index];
+          return SizedBox(
+            width: 224,
+            child: Obx(
+              () => RecipeCard(
+                match: m,
+                compact: true,
+                isFavorite: kitchen.isFavorite(m.recipe.id),
+                onTap: () => Get.toNamed(
+                  AppRoutes.recipeDetail,
+                  arguments: m.recipe.id,
+                ),
+                onToggleFavorite: () => kitchen.toggleFavorite(m.recipe.id),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../routes/app_routes.dart';
+import '../../services/kitchen_state_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/recipe_card.dart';
+import 'favorites_controller.dart';
+
+/// Favorites tab with random dish picker, saved recipes, and recently viewed dishes.
+class FavoritesView extends GetView<FavoritesController> {
+  const FavoritesView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final kitchen = Get.find<KitchenStateService>();
+
+    return SafeArea(
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Text(
+                    'Ù…ÙØ¶Ù‘Ù„ØªÙŠ',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const Text(
+                    'ÙˆØµÙØ§ØªÙƒ Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© ÙˆØ¢Ø®Ø± Ù…Ø§ ØªØµÙØ­ØªÙ‡ ÙÙŠ Ø§Ù„Ù…Ø·Ø¨Ø®',
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Random picker card
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: <Color>[
+                          AppTheme.primarySoft,
+                          Color(0xFFFFF7ED),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: AppTheme.primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Row(
+                          children: <Widget>[
+                            Icon(Icons.auto_awesome_outlined, color: AppTheme.primaryDark),
+                            SizedBox(width: 8),
+                            Text(
+                              'Ù…Ø­ØªØ§Ø± Ø´Ùˆ ØªØ·Ø¨Ø®ØŸ',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Ø¯Ø¹ Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ ÙŠØ®ØªØ§Ø± Ù„Ùƒ ÙˆØ¬Ø¨Ø© Ù…Ù†Ø§Ø³Ø¨Ø© Ø¨Ø¶ØºØ·Ø© ÙˆØ§Ø­Ø¯Ø©.',
+                          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                        ),
+                        const SizedBox(height: 12),
+                        Obx(() {
+                          final availableOnly = controller.randomFromAvailableOnly.value;
+                          return Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: <Widget>[
+                              ChoiceChip(
+                                label: const Text('Ù…Ù† Ø§Ù„Ù…ØªÙˆÙØ± Ø¹Ù†Ø¯ÙŠ'),
+                                selected: availableOnly,
+                                showCheckmark: false,
+                                selectedColor: AppTheme.primary,
+                                labelStyle: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: availableOnly ? Colors.white : AppTheme.textPrimary,
+                                ),
+                                onSelected: (_) =>
+                                    controller.randomFromAvailableOnly.value = true,
+                              ),
+                              ChoiceChip(
+                                label: const Text('Ù…Ù† ÙƒÙ„ Ø§Ù„ÙˆØµÙØ§Øª'),
+                                selected: !availableOnly,
+                                showCheckmark: false,
+                                selectedColor: AppTheme.primary,
+                                labelStyle: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: !availableOnly ? Colors.white : AppTheme.textPrimary,
+                                ),
+                                onSelected: (_) =>
+                                    controller.randomFromAvailableOnly.value = false,
+                              ),
+                            ],
+                          );
+                        }),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: controller.pickRandomDish,
+                            icon: const Icon(Icons.shuffle_rounded, size: 18),
+                            label: const Text('Ø§Ø®ØªØ± Ù„ÙŠ Ø¹Ø´ÙˆØ§Ø¦ÙŠØ§Ù‹'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Saved Favorites
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final favs = controller.favoriteMatches;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© (${favs.length})',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    if (favs.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppTheme.border),
+                        ),
+                        child: const Column(
+                          children: <Widget>[
+                            Icon(Icons.favorite_border, size: 34, color: AppTheme.textMuted),
+                            SizedBox(height: 8),
+                            Text(
+                              'Ù„Ù… ØªØ­ÙØ¸ Ø£ÙŠ ÙˆØµÙØ© Ø¨Ø¹Ø¯',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Ø§Ø¶ØºØ· Ø¹Ù„Ù‰ Ø±Ù…Ø² Ø§Ù„Ù‚Ù„Ø¨ ÙÙŠ Ø£ÙŠ ÙˆØµÙØ© Ù„Ø­ÙØ¸Ù‡Ø§ Ù‡Ù†Ø§',
+                              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      ...favs.map(
+                        (m) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: RecipeCard(
+                            match: m,
+                            isFavorite: true,
+                            onTap: () => Get.toNamed(
+                              AppRoutes.recipeDetail,
+                              arguments: m.recipe.id,
+                            ),
+                            onToggleFavorite: () => kitchen.toggleFavorite(m.recipe.id),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
+          ),
+
+          // Recently Opened
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final recents = controller.recentMatches;
+              if (recents.isEmpty) return const SizedBox(height: 24);
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Text(
+                      'ØªØµÙØ­ØªÙ‡Ø§ Ù…Ø¤Ø®Ø±Ø§Ù‹',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...recents.map(
+                      (m) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: RecipeCard(
+                          match: m,
+                          compact: true,
+                          isFavorite: kitchen.isFavorite(m.recipe.id),
+                          onTap: () => Get.toNamed(
+                            AppRoutes.recipeDetail,
+                            arguments: m.recipe.id,
+                          ),
+                          onToggleFavorite: () => kitchen.toggleFavorite(m.recipe.id),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

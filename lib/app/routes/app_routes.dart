@@ -1,0 +1,7 @@
+/// Route names for Shu Atbakh.
+class AppRoutes {
+  AppRoutes._();
+
+  static const String shell = '/';
+  static const String recipeDetail = '/recipe';
+}
